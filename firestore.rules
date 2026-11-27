@@ -1,0 +1,269 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRoomCode(code) {
+      return code is string && code.size() == 6 && code.matches('^[A-Z0-9]{6}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLanguage(code) {
+      return code in ['AZ', 'RU', 'EN', 'TR'];
+    }
+
+    function isValidUserCloudProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+        data.friendCode is string && data.friendCode.size() >= 6 && data.friendCode.size() <= 12 &&
+        data.gold is int && data.gold >= 0 && data.gold <= 10000000 &&
+        data.highestLevel is int && data.highestLevel >= 1 && data.highestLevel <= 50 &&
+        data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 100000000 &&
+        data.totalStars is int && data.totalStars >= 0 && data.totalStars <= 150 &&
+        data.equippedTurretSkin is string && data.equippedTurretSkin.size() >= 1 && data.equippedTurretSkin.size() <= 40 &&
+        data.equippedMarbleSkin is string && data.equippedMarbleSkin.size() >= 1 && data.equippedMarbleSkin.size() <= 40 &&
+        data.equippedEffect is string && data.equippedEffect.size() >= 1 && data.equippedEffect.size() <= 40 &&
+        data.languageCode is string && isValidLanguage(data.languageCode) &&
+        data.ownedItems is list && data.ownedItems.size() <= 50 &&
+        (data.ownedItems.size() == 0 || data.ownedItems[0] is string) &&
+        data.powerUpBomb is int && data.powerUpBomb >= 0 && data.powerUpBomb <= 999 &&
+        data.powerUpSlow is int && data.powerUpSlow >= 0 && data.powerUpSlow <= 999 &&
+        data.powerUpLaser is int && data.powerUpLaser >= 0 && data.powerUpLaser <= 999 &&
+        data.powerUpReverse is int && data.powerUpReverse >= 0 && data.powerUpReverse <= 999 &&
+        data.levelStars is map && data.levelStars.size() <= 50 &&
+        data.levelScores is map && data.levelScores.size() <= 50 &&
+        data.friendUids is list && data.friendUids.size() <= 50 &&
+        (data.friendUids.size() == 0 || data.friendUids[0] is string) &&
+        data.duelWins is int && data.duelWins >= 0 && data.duelWins <= 100000 &&
+        data.duelPlayed is int && data.duelPlayed >= 0 && data.duelPlayed <= 100000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+        data.friendCode is string && data.friendCode.size() >= 6 && data.friendCode.size() <= 12 &&
+        data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 100000000 &&
+        data.highestLevel is int && data.highestLevel >= 1 && data.highestLevel <= 50 &&
+        data.totalStars is int && data.totalStars >= 0 && data.totalStars <= 150 &&
+        data.duelWins is int && data.duelWins >= 0 && data.duelWins <= 100000 &&
+        data.equippedTurretSkin is string && data.equippedTurretSkin.size() >= 1 && data.equippedTurretSkin.size() <= 40 &&
+        data.publicVisible is bool && data.publicVisible == true &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDuelRoom(data) {
+      return data.hostUid is string && data.hostUid.size() >= 1 && data.hostUid.size() <= 128 &&
+        data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 40 &&
+        data.guestUid is string && data.guestUid.size() <= 128 &&
+        data.guestName is string && data.guestName.size() <= 40 &&
+        data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 2 &&
+        data.memberUids[0] is string &&
+        data.levelId is int && data.levelId >= 1 && data.levelId <= 12 &&
+        data.seed is int && data.seed >= 1 && data.seed <= 2147483647 &&
+        data.status is string && data.status in ['WAITING', 'PLAYING', 'FINISHED'] &&
+        data.hostScore is int && data.hostScore >= 0 && data.hostScore <= 100000000 &&
+        data.guestScore is int && data.guestScore >= 0 && data.guestScore <= 100000000 &&
+        data.hostCombo is int && data.hostCombo >= 0 && data.hostCombo <= 999 &&
+        data.guestCombo is int && data.guestCombo >= 0 && data.guestCombo <= 999 &&
+        data.hostDanger is int && data.hostDanger >= 0 && data.hostDanger <= 100 &&
+        data.guestDanger is int && data.guestDanger >= 0 && data.guestDanger <= 100 &&
+        data.hostAttacks is int && data.hostAttacks >= 0 && data.hostAttacks <= 999 &&
+        data.guestAttacks is int && data.guestAttacks >= 0 && data.guestAttacks <= 999 &&
+        data.hostFinished is bool &&
+        data.guestFinished is bool &&
+        data.winnerUid is string && data.winnerUid.size() <= 128 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // 1. Private User Profile & Synced Progress
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll([
+          'userId', 'displayName', 'friendCode', 'gold', 'highestLevel',
+          'bestScore', 'totalStars', 'equippedTurretSkin', 'equippedMarbleSkin',
+          'equippedEffect', 'languageCode', 'ownedItems', 'powerUpBomb',
+          'powerUpSlow', 'powerUpLaser', 'powerUpReverse', 'levelStars',
+          'levelScores', 'friendUids', 'duelWins', 'duelPlayed', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'friendCode', 'gold', 'highestLevel',
+          'bestScore', 'totalStars', 'equippedTurretSkin', 'equippedMarbleSkin',
+          'equippedEffect', 'languageCode', 'ownedItems', 'powerUpBomb',
+          'powerUpSlow', 'powerUpLaser', 'powerUpReverse', 'levelStars',
+          'levelScores', 'friendUids', 'duelWins', 'duelPlayed', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidUserCloudProfile(incoming());
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidUserCloudProfile(incoming()) &&
+        request.auth.uid == userId &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'friendCode', 'gold', 'highestLevel',
+          'bestScore', 'totalStars', 'equippedTurretSkin', 'equippedMarbleSkin',
+          'equippedEffect', 'languageCode', 'ownedItems', 'powerUpBomb',
+          'powerUpSlow', 'powerUpLaser', 'powerUpReverse', 'levelStars',
+          'levelScores', 'friendUids', 'duelWins', 'duelPlayed', 'updatedAt'
+        ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    // 2. Public Leaderboard & Friend Lookup (Zero PII)
+    match /leaderboards/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && existing().publicVisible == true;
+      allow list: if isSignedIn() && resource.data.publicVisible == true;
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll([
+          'userId', 'displayName', 'friendCode', 'bestScore', 'highestLevel',
+          'totalStars', 'duelWins', 'equippedTurretSkin', 'publicVisible', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'friendCode', 'bestScore', 'highestLevel',
+          'totalStars', 'duelWins', 'equippedTurretSkin', 'publicVisible', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidLeaderboardEntry(incoming());
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidLeaderboardEntry(incoming()) &&
+        request.auth.uid == userId &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'friendCode', 'bestScore', 'highestLevel',
+          'totalStars', 'duelWins', 'equippedTurretSkin', 'publicVisible', 'updatedAt'
+        ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    // 3. Live 1v1 Multiplayer Duel Rooms
+    match /duelRooms/{roomCode} {
+      allow get: if isSignedIn() && isValidRoomCode(roomCode) &&
+        (existing().status == 'WAITING' || request.auth.uid in existing().memberUids);
+
+      allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+
+      allow create: if isSignedIn() &&
+        isValidRoomCode(roomCode) &&
+        incoming().hostUid == request.auth.uid &&
+        incoming().guestUid == '' &&
+        incoming().guestName == '' &&
+        incoming().status == 'WAITING' &&
+        incoming().memberUids == [request.auth.uid] &&
+        incoming().hostScore == 0 &&
+        incoming().guestScore == 0 &&
+        incoming().hostFinished == false &&
+        incoming().guestFinished == false &&
+        incoming().winnerUid == '' &&
+        incoming().keys().hasAll([
+          'hostUid', 'hostName', 'guestUid', 'guestName', 'memberUids', 'levelId', 'seed',
+          'status', 'hostScore', 'guestScore', 'hostCombo', 'guestCombo', 'hostDanger',
+          'guestDanger', 'hostAttacks', 'guestAttacks', 'hostFinished', 'guestFinished',
+          'winnerUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'hostUid', 'hostName', 'guestUid', 'guestName', 'memberUids', 'levelId', 'seed',
+          'status', 'hostScore', 'guestScore', 'hostCombo', 'guestCombo', 'hostDanger',
+          'guestDanger', 'hostAttacks', 'guestAttacks', 'hostFinished', 'guestFinished',
+          'winnerUid', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidDuelRoom(incoming());
+
+      allow update: if isSignedIn() &&
+        isValidRoomCode(roomCode) &&
+        isValidDuelRoom(incoming()) &&
+        existing().status != 'FINISHED' &&
+        incoming().hostUid == existing().hostUid &&
+        incoming().levelId == existing().levelId &&
+        incoming().seed == existing().seed &&
+        incoming().createdAt == existing().createdAt && (
+          // Action 1: Guest joins a WAITING room
+          (
+            existing().status == 'WAITING' &&
+            existing().guestUid == '' &&
+            request.auth.uid != existing().hostUid &&
+            incoming().guestUid == request.auth.uid &&
+            incoming().guestName.size() >= 1 &&
+            incoming().status == 'PLAYING' &&
+            incoming().memberUids == [existing().hostUid, request.auth.uid] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'guestUid', 'guestName', 'memberUids', 'status', 'updatedAt'
+            ])
+          ) ||
+          // Action 2: Host updates own live duel telemetry or finishes match
+          (
+            existing().status == 'PLAYING' &&
+            request.auth.uid == existing().hostUid &&
+            incoming().guestUid == existing().guestUid &&
+            incoming().memberUids == existing().memberUids &&
+            incoming().status in ['PLAYING', 'FINISHED'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'hostScore', 'hostCombo', 'hostDanger', 'hostAttacks', 'hostFinished',
+              'status', 'winnerUid', 'updatedAt'
+            ])
+          ) ||
+          // Action 3: Guest updates own live duel telemetry or finishes match
+          (
+            existing().status == 'PLAYING' &&
+            request.auth.uid == existing().guestUid &&
+            incoming().guestUid == existing().guestUid &&
+            incoming().memberUids == existing().memberUids &&
+            incoming().status in ['PLAYING', 'FINISHED'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'guestScore', 'guestCombo', 'guestDanger', 'guestAttacks', 'guestFinished',
+              'status', 'winnerUid', 'updatedAt'
+            ])
+          ) ||
+          // Action 4: Host cancels WAITING room
+          (
+            existing().status == 'WAITING' &&
+            request.auth.uid == existing().hostUid &&
+            incoming().status == 'FINISHED' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isSignedIn() &&
+        isValidRoomCode(roomCode) &&
+        existing().hostUid == request.auth.uid &&
+        existing().status == 'WAITING';
+    }
+  }
+}

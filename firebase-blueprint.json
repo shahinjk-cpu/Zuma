@@ -1,0 +1,111 @@
+{
+  "entities": {
+    "UserCloudProfile": {
+      "title": "UserCloudProfile",
+      "description": "Authenticated player profile, virtual gold wallet, level stars, owned cosmetics, power-up inventory, and friend list synced across devices.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Player display name (1-40 chars)." },
+        "friendCode": { "type": "string", "description": "Unique 6-12 character uppercase friend challenge code." },
+        "gold": { "type": "integer", "description": "Virtual gold coin balance." },
+        "highestLevel": { "type": "integer", "description": "Highest unlocked campaign level (1-50)." },
+        "bestScore": { "type": "integer", "description": "All-time highest single-game score." },
+        "totalStars": { "type": "integer", "description": "Total campaign stars earned." },
+        "equippedTurretSkin": { "type": "string", "description": "ID of equipped totem turret skin." },
+        "equippedMarbleSkin": { "type": "string", "description": "ID of equipped marble gem set skin." },
+        "equippedEffect": { "type": "string", "description": "ID of equipped match explosion effect." },
+        "languageCode": { "type": "string", "enum": ["AZ", "RU", "EN", "TR"], "description": "Selected UI language." },
+        "ownedItems": { "type": "array", "description": "List of owned shop item IDs (max 50)." },
+        "powerUpBomb": { "type": "integer", "description": "Count of Fire Bomb power-ups." },
+        "powerUpSlow": { "type": "integer", "description": "Count of Time Freeze power-ups." },
+        "powerUpLaser": { "type": "integer", "description": "Count of Precision Laser power-ups." },
+        "powerUpReverse": { "type": "integer", "description": "Count of Reverse Wave power-ups." },
+        "levelStars": { "type": "object", "description": "Map of level ID string to earned stars (0-3)." },
+        "levelScores": { "type": "object", "description": "Map of level ID string to best score." },
+        "friendUids": { "type": "array", "description": "List of added friend UIDs (max 50)." },
+        "duelWins": { "type": "integer", "description": "Total 1v1 multiplayer duel victories." },
+        "duelPlayed": { "type": "integer", "description": "Total 1v1 multiplayer duels played." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId", "displayName", "friendCode", "gold", "highestLevel",
+        "bestScore", "totalStars", "equippedTurretSkin", "equippedMarbleSkin",
+        "equippedEffect", "languageCode", "ownedItems", "powerUpBomb",
+        "powerUpSlow", "powerUpLaser", "powerUpReverse", "levelStars",
+        "levelScores", "friendUids", "duelWins", "duelPlayed", "createdAt", "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public competitive leaderboard record without PII, readable by signed-in players and writable only by its owner.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Public player nickname (1-40 chars)." },
+        "friendCode": { "type": "string", "description": "Friend code for looking up and challenging friends." },
+        "bestScore": { "type": "integer", "description": "Best score achieved." },
+        "highestLevel": { "type": "integer", "description": "Highest unlocked level." },
+        "totalStars": { "type": "integer", "description": "Total campaign stars." },
+        "duelWins": { "type": "integer", "description": "Total 1v1 duel wins." },
+        "equippedTurretSkin": { "type": "string", "description": "Equipped turret skin badge." },
+        "publicVisible": { "type": "boolean", "description": "Must be true to appear on leaderboard queries." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp." }
+      },
+      "required": [
+        "userId", "displayName", "friendCode", "bestScore", "highestLevel",
+        "totalStars", "duelWins", "equippedTurretSkin", "publicVisible", "createdAt", "updatedAt"
+      ]
+    },
+    "DuelRoom": {
+      "title": "DuelRoom",
+      "description": "Live 1v1 multiplayer duel room synchronized in real time via room code.",
+      "type": "object",
+      "properties": {
+        "hostUid": { "type": "string", "description": "UID of the player who created the room." },
+        "hostName": { "type": "string", "description": "Host display name." },
+        "guestUid": { "type": "string", "description": "UID of joining opponent, empty while WAITING." },
+        "guestName": { "type": "string", "description": "Opponent display name." },
+        "memberUids": { "type": "array", "description": "1 or 2 participant UIDs." },
+        "levelId": { "type": "integer", "description": "Shared temple arena level ID (1-12)." },
+        "seed": { "type": "integer", "description": "Shared deterministic marble RNG seed." },
+        "status": { "type": "string", "enum": ["WAITING", "PLAYING", "FINISHED"], "description": "Current room lifecycle state." },
+        "hostScore": { "type": "integer", "description": "Host live score." },
+        "guestScore": { "type": "integer", "description": "Guest live score." },
+        "hostCombo": { "type": "integer", "description": "Host highest/current combo." },
+        "guestCombo": { "type": "integer", "description": "Guest highest/current combo." },
+        "hostDanger": { "type": "integer", "description": "Host path fill percentage (0-100)." },
+        "guestDanger": { "type": "integer", "description": "Guest path fill percentage (0-100)." },
+        "hostAttacks": { "type": "integer", "description": "Surge attacks sent by host." },
+        "guestAttacks": { "type": "integer", "description": "Surge attacks sent by guest." },
+        "hostFinished": { "type": "boolean", "description": "Whether host finished or lost." },
+        "guestFinished": { "type": "boolean", "description": "Whether guest finished or lost." },
+        "winnerUid": { "type": "string", "description": "Winner UID or DRAW once finished." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Room creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Room last update server timestamp." }
+      },
+      "required": [
+        "hostUid", "hostName", "guestUid", "guestName", "memberUids", "levelId", "seed",
+        "status", "hostScore", "guestScore", "hostCombo", "guestCombo", "hostDanger",
+        "guestDanger", "hostAttacks", "guestAttacks", "hostFinished", "guestFinished",
+        "winnerUid", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserCloudProfile" },
+      "description": "Owner-only synced player profile, gold balance, skins, power-ups, and level progress."
+    },
+    "/leaderboards/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public competitive scores and friend lookup entries."
+    },
+    "/duelRooms/{roomCode}": {
+      "schema": { "$ref": "#/entities/DuelRoom" },
+      "description": "Live 1v1 multiplayer duel rooms keyed by 6-character uppercase room code."
+    }
+  }
+}

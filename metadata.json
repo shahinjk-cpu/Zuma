@@ -1,0 +1,8 @@
+{
+  "name": "Remix Zuma Jade Temple",
+  "description": "Ancient jungle temple Zuma arcade game with 60fps gem physics, live 1v1 multiplayer duels, leaderboards, virtual gold shop, offline play, cloud sync, and AZ/RU/EN/TR language support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
